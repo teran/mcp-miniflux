@@ -8,7 +8,7 @@ import (
 )
 
 // CONTRACT — this file validates tool input against each tool's inputSchema
-// exactly the way the go-sdk v1.8.0 does internally (see mcp/server.go
+// exactly the way the go-sdk v1.9.1 does internally (see mcp/server.go
 // `applySchema` → `jsonschema.Schema.Resolve` + `Resolved.Validate`). It
 // proves that invalid arguments (missing required, extra unknown fields with
 // additionalProperties:false, out-of-range values) are rejected — the S08

@@ -27,7 +27,7 @@ operating manual and must never contradict it.
   `cmd → application/infrastructure`, `application → domain`,
   `infrastructure → domain`, `domain → (nothing)`. Any other edge fails CI.
 - Pinned versions (single source of truth is `reference/versions.md`): Go 1.27.4
-  (CI toolchain), MCP go-sdk v1.8.0,
+  (CI toolchain), MCP go-sdk v1.9.1,
   resty.dev/v3 v3.0.0-rc.4, logrus v1.10.2, prometheus
   client_golang v1.25.0, envconfig v1.4.0. **Staleness is a defect** — upgrade,
   never suppress.

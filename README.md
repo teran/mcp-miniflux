@@ -75,7 +75,7 @@ Pinned versions (single source of truth: `reference/versions.md`):
 | Component | Version |
 |-----------|---------|
 | Go | **1.27.4** (`go.mod` and CI toolchain) |
-| MCP Go SDK (`github.com/modelcontextprotocol/go-sdk`) | **v1.8.0** |
+| MCP Go SDK (`github.com/modelcontextprotocol/go-sdk`) | **v1.9.1** |
 | resty.dev/v3 | **v3.0.0-rc.4** |
 | prometheus/client_golang | **v1.25.0** |
 | sirupsen/logrus | **v1.10.2** |
