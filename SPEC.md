@@ -969,7 +969,7 @@ The project pins **latest-stable** versions (single source of truth
 
 | Component | Version |
 |-----------|---------|
-| Go | **1.27.4** (CI `GO_VERSION: "1.27.4"`; `go.mod` `go 1.27.4`) (C01GO/N01GO) |
+| Go | **1.27.5** (CI `GO_VERSION: "1.27.5"`; `go.mod` `go 1.27.5`) (C01GO/N01GO) |
 | MCP Go SDK | **v1.9.1** (`github.com/modelcontextprotocol/go-sdk`) (M01) |
 | resty.dev/v3 | **v3.0.0-rc.4** (L02GO; no stable yet — latest available) |
 | prometheus client_golang | **v1.25.0** (O01–O04) |

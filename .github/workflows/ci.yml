@@ -21,9 +21,9 @@ on:
   workflow_dispatch:
 
 env:
-  # Pin the exact Go patch release. Go 1.27.4 is the current latest-stable
+  # Pin the exact Go patch release. Go 1.27.5 is the current latest-stable
   # toolchain (single source of truth: reference/versions.md).
-  GO_VERSION: "1.27.4"
+  GO_VERSION: "1.27.5"
   # Pinned toolchain versions (single source of truth: reference/versions.md)
   GREMLINS_VERSION: "v0.6.0"
   GITLEAKS_VERSION: "v8.30.1"
