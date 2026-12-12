@@ -7,7 +7,7 @@ import (
 
 // CONTRACT — every tool's OutputSchema() must ACCEPT the exact structured
 // content its handler produces (M07/S09). This is validated with the SAME
-// path the go-sdk v1.8.0 uses for tool output: the handler's value is
+// path the go-sdk v1.9.1 uses for tool output: the handler's value is
 // marshalled to JSON, unmarshalled into an `any`, then validated against the
 // tool's resolved output schema (mcp/tool.go applySchema). It proves each
 // declared schema is complete AND correctly typed for the handler's real

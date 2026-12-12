@@ -14,8 +14,8 @@ exactly for the build and CI to be consistent.
 
 | Component | Version | Reference |
 |-----------|---------|-----------|
-| Go | **1.27.4** (`go 1.27.4` in CI `GO_VERSION: "1.27.4"`; `go.mod` `go 1.27.4`) | C01GO/N01GO |
-| MCP Go SDK | **v1.8.0** (`github.com/modelcontextprotocol/go-sdk`) | M01 |
+| Go | **1.27.5** (`go 1.27.5` in CI `GO_VERSION: "1.27.5"`; `go.mod` `go 1.27.5`) | C01GO/N01GO |
+| MCP Go SDK | **v1.9.1** (`github.com/modelcontextprotocol/go-sdk`) | M01 |
 | resty.dev/v3 | **v3.0.0-rc.4** (L02GO; no stable yet — latest available) | L02GO |
 | prometheus client_golang | **v1.25.0** (O01–O04) | O01–O04 |
 | logrus | **v1.10.2** (L01GO) | L01GO |
@@ -39,7 +39,7 @@ local and CI behaviour match.
 | gremlins | **0.6.0** | mutation testing hard gate (C02/C08GO) |
 | gitleaks | **8.30.1** | secret scan over git history (C03/N28) |
 | goreleaser | **2.20.2** | `make build` single-binary-per-platform artifacts (B01/B02/B04) |
-| govulncheck | **v1.9.0** | vulnerability scan (`make lint`) |
+| govulncheck | **v1.11.0** | vulnerability scan (`make lint`) |
 | docker | **29.8.1** | `make container-image` build/push |
 
 > When upgrading any tool, update it here **first**, then align the Makefile /

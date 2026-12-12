@@ -73,7 +73,7 @@ official Go SDK's support for it.
 - It is a **long-running** server living next to the Miniflux instance — HTTP
   is the natural fit, and Streamable HTTP (the current preferred flavour, as
   opposed to legacy HTTP+SSE) is directly supported by the pinned official
-  go-sdk (v1.8.0).
+  go-sdk (v1.9.1).
 - A **reverse proxy** (TLS terminator, see §7/S01) fronts the sidecar and
   forwards the MCP transport to the `:8080` listener; observability lives on a
   separate `:8081` (see §10).
@@ -969,8 +969,8 @@ The project pins **latest-stable** versions (single source of truth
 
 | Component | Version |
 |-----------|---------|
-| Go | **1.27.4** (CI `GO_VERSION: "1.27.4"`; `go.mod` `go 1.27.4`) (C01GO/N01GO) |
-| MCP Go SDK | **v1.8.0** (`github.com/modelcontextprotocol/go-sdk`) (M01) |
+| Go | **1.27.5** (CI `GO_VERSION: "1.27.5"`; `go.mod` `go 1.27.5`) (C01GO/N01GO) |
+| MCP Go SDK | **v1.9.1** (`github.com/modelcontextprotocol/go-sdk`) (M01) |
 | resty.dev/v3 | **v3.0.0-rc.4** (L02GO; no stable yet — latest available) |
 | prometheus client_golang | **v1.25.0** (O01–O04) |
 | logrus | **v1.10.2** (L01GO) |
@@ -1055,7 +1055,7 @@ points to where each is addressed:
 
 | Code | Addressed in |
 |------|--------------|
-| M01 | §2, §11.3 (go-sdk v1.8.0) |
+| M01 | §2, §11.3 (go-sdk v1.9.1) |
 | M02 | §3 |
 | M03 | §3 |
 | M04 | §4 (annotations + instructions per tool) |
