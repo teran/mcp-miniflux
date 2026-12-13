@@ -32,8 +32,8 @@ func (DeleteFeed) Annotations() mcp.ToolAnnotations {
 
 // Instructions returns the tool's usage instructions.
 func (DeleteFeed) Instructions() string {
-	return "Permanently deletes a feed and its entries. Irreversible — require human " +
-		"confirmation. Delete is idempotent (deleting a missing feed succeeds)."
+	return withGuidance("Permanently deletes a feed and its entries. Irreversible — require human "+
+		"confirmation. Delete is idempotent (deleting a missing feed succeeds).", GuidanceTools, GuidanceSecurity)
 }
 
 // DeleteCategory permanently removes a category (HITL, S12).
@@ -64,8 +64,8 @@ func (DeleteCategory) Annotations() mcp.ToolAnnotations {
 
 // Instructions returns the tool's usage instructions.
 func (DeleteCategory) Instructions() string {
-	return "Permanently deletes a category. Irreversible — require human confirmation. Deleting a " +
-		"missing category succeeds (idempotent)."
+	return withGuidance("Permanently deletes a category. Irreversible — require human confirmation. Deleting a "+
+		"missing category succeeds (idempotent).", GuidanceTools, GuidanceSecurity)
 }
 
 // FlushHistory purges history (removed/older entries) from Miniflux (HITL, S12).
@@ -96,6 +96,6 @@ func (FlushHistory) Annotations() mcp.ToolAnnotations {
 
 // Instructions returns the tool's usage instructions.
 func (FlushHistory) Instructions() string {
-	return "Purges old/removed entry history from Miniflux. Irreversible — require human " +
-		"confirmation. Idempotent (flushing an already-clean history is a no-op)."
+	return withGuidance("Purges old/removed entry history from Miniflux. Irreversible — require human "+
+		"confirmation. Idempotent (flushing an already-clean history is a no-op).", GuidanceTools, GuidanceSecurity)
 }

@@ -6,6 +6,8 @@
 package tools
 
 import (
+	"strings"
+
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -216,3 +218,14 @@ func feedEntriesSchema() *map[string]any { return objectSchema(feedEntriesProps(
 
 // okSchema returns a strict output schema for a {"ok": bool} object.
 func okSchema() *map[string]any { return objectSchema(okProps(), nil) }
+
+// withGuidance appends the relevant self-describing guidance resource URI(s) to
+// a tool's instruction text (M08/N48). Naming the URI(s) lets a model-host
+// client navigate from a tool's description to its full contract over the
+// protocol. Every tool references the tool-grouping model (guidance.Tools);
+// tools whose behaviour touches the security model (open-world discovery,
+// secret/credential handling, destructive delete) additionally reference
+// guidance.Security.
+func withGuidance(text string, uris ...string) string {
+	return text + " See " + strings.Join(uris, ", ") + " for details."
+}
