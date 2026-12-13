@@ -138,6 +138,12 @@ func run(ctx context.Context, args []string) error {
 	mcpmcp.RegisterResources(srv)
 	application.RegisterTools(srv, deps)
 
+	// L10/L05GO: log the registered tool surface (the set tools/list returns)
+	// at startup as LOCAL wiring only (A02/N35). All tools are STATIC, so
+	// always_present is true for all of them (L11). A no-op when logging is
+	// disabled (L02) or when the logger is nil.
+	application.LogToolSurface(log, deps.Tools)
+
 	if mode == "http" {
 		handler := mcpmcp.NewStreamableHandler(srv, sdkLogger)
 

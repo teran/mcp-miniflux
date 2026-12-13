@@ -196,6 +196,9 @@ func (h *slogHandler) WithGroup(_ string) slog.Handler {
 
 // LogToolCall emits the per-request tool-call access log at info level (L08):
 // structured fields tool, args (already redacted), source, duration, outcome.
+// It also carries always_present (L11): true because every tool in this server
+// is STATIC. A dynamic tool (whose presence depends on the request/caller)
+// would report false here or via the ToolLogger.
 func LogToolCall(
 	entry *logrus.Entry,
 	tool string,
@@ -205,11 +208,12 @@ func LogToolCall(
 	outcome string,
 ) {
 	entry.WithFields(logrus.Fields{
-		"tool":     tool,
-		"args":     redactedArgs,
-		"source":   source,
-		"duration": duration,
-		"outcome":  outcome,
+		"tool":           tool,
+		"args":           redactedArgs,
+		"source":         source,
+		"duration":       duration,
+		"outcome":        outcome,
+		"always_present": true, // L11: all tools are static
 	}).Info("tool call")
 }
 

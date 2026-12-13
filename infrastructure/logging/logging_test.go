@@ -402,6 +402,9 @@ func TestLogToolCall(t *testing.T) {
 	if e.Data["request_id"] != "req-99" {
 		t.Errorf("request_id = %v, want %q (L09 threading)", e.Data["request_id"], "req-99")
 	}
+	if e.Data["always_present"] != true {
+		t.Errorf("always_present = %v, want true (L11: all tools static)", e.Data["always_present"])
+	}
 }
 
 // TestLogToolCallErrorOutcome locks the error-path of the access log: the outcome
