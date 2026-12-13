@@ -34,10 +34,10 @@ func (CreateFeed) Annotations() mcp.ToolAnnotations {
 
 // Instructions returns the tool's usage instructions.
 func (CreateFeed) Instructions() string {
-	return "Subscribes to the feed at feed_url. Idempotent: the server first searches existing feeds " +
-		"by URL; if the feed already exists it returns the existing feed instead of creating a " +
-		"duplicate. Safe to retry. Use discover_subscriptions first to confirm the URL. Optional " +
-		"HTTP credentials are passed to Miniflux and never returned/logged."
+	return withGuidance("Subscribes to the feed at feed_url. Idempotent: the server first searches existing feeds "+
+		"by URL; if the feed already exists it returns the existing feed instead of creating a "+
+		"duplicate. Safe to retry. Use discover_subscriptions first to confirm the URL. Optional "+
+		"HTTP credentials are passed to Miniflux and never returned/logged.", GuidanceTools, GuidanceSecurity)
 }
 
 // UpdateFeed updates a feed's metadata/credentials.
@@ -75,8 +75,8 @@ func (UpdateFeed) Annotations() mcp.ToolAnnotations {
 
 // Instructions returns the tool's usage instructions.
 func (UpdateFeed) Instructions() string {
-	return "Updates an existing feed's settings. Only the provided fields are changed. Setting " +
-		"fields to explicit values is idempotent. Does not delete."
+	return withGuidance("Updates an existing feed's settings. Only the provided fields are changed. Setting "+
+		"fields to explicit values is idempotent. Does not delete.", GuidanceTools, GuidanceSecurity)
 }
 
 // RefreshFeed forces a refresh of one feed.
@@ -103,10 +103,10 @@ func (RefreshFeed) Annotations() mcp.ToolAnnotations {
 
 // Instructions returns the tool's usage instructions.
 func (RefreshFeed) Instructions() string {
-	return "Triggers an asynchronous background refresh of this feed's entries in Miniflux. " +
-		"The call returns immediately; entries may not reflect the refresh until Miniflux " +
-		"completes it — verify feed.checked_at and re-read if they still look stale. " +
-		"Repeated refresh is idempotent (Miniflux coalesces refreshes)."
+	return withGuidance("Triggers an asynchronous background refresh of this feed's entries in Miniflux. "+
+		"The call returns immediately; entries may not reflect the refresh until Miniflux "+
+		"completes it — verify feed.checked_at and re-read if they still look stale. "+
+		"Repeated refresh is idempotent (Miniflux coalesces refreshes).", GuidanceTools)
 }
 
 // CreateCategory creates a category (idempotent via search-before-create by title).
@@ -133,9 +133,9 @@ func (CreateCategory) Annotations() mcp.ToolAnnotations {
 
 // Instructions returns the tool's usage instructions.
 func (CreateCategory) Instructions() string {
-	return "Creates a category with the given title. Idempotent: the handler first checks for an " +
-		"existing category with the same title and returns it instead of creating a duplicate. " +
-		"Safe to retry."
+	return withGuidance("Creates a category with the given title. Idempotent: the handler first checks for an "+
+		"existing category with the same title and returns it instead of creating a duplicate. "+
+		"Safe to retry.", GuidanceTools)
 }
 
 // UpdateCategory renames/reparents a category.
@@ -165,7 +165,7 @@ func (UpdateCategory) Annotations() mcp.ToolAnnotations {
 
 // Instructions returns the tool's usage instructions.
 func (UpdateCategory) Instructions() string {
-	return "Updates a category's title. Setting a title is idempotent."
+	return withGuidance("Updates a category's title. Setting a title is idempotent.", GuidanceTools)
 }
 
 // RefreshCategory forces refresh of all feeds in a category.
@@ -192,10 +192,10 @@ func (RefreshCategory) Annotations() mcp.ToolAnnotations {
 
 // Instructions returns the tool's usage instructions.
 func (RefreshCategory) Instructions() string {
-	return "Triggers an asynchronous background refresh of every feed in the category. " +
-		"The call returns immediately; entries may not reflect the refresh until Miniflux " +
-		"completes it — verify feed.checked_at and re-read if they still look stale. " +
-		"Idempotent."
+	return withGuidance("Triggers an asynchronous background refresh of every feed in the category. "+
+		"The call returns immediately; entries may not reflect the refresh until Miniflux "+
+		"completes it — verify feed.checked_at and re-read if they still look stale. "+
+		"Idempotent.", GuidanceTools)
 }
 
 // MarkFeedEntriesRead marks all entries of a feed as read.
@@ -222,7 +222,7 @@ func (MarkFeedEntriesRead) Annotations() mcp.ToolAnnotations {
 
 // Instructions returns the tool's usage instructions.
 func (MarkFeedEntriesRead) Instructions() string {
-	return "Marks every entry in the feed as read. Setting read-state is idempotent — safe to retry."
+	return withGuidance("Marks every entry in the feed as read. Setting read-state is idempotent — safe to retry.", GuidanceTools)
 }
 
 // MarkCategoryEntriesRead marks all entries of a category as read.
@@ -249,7 +249,7 @@ func (MarkCategoryEntriesRead) Annotations() mcp.ToolAnnotations {
 
 // Instructions returns the tool's usage instructions.
 func (MarkCategoryEntriesRead) Instructions() string {
-	return "Marks every entry in the category as read. Idempotent."
+	return withGuidance("Marks every entry in the category as read. Idempotent.", GuidanceTools)
 }
 
 // UpdateEntries bulk-sets status/starred on a set of entries.
@@ -280,8 +280,8 @@ func (UpdateEntries) Annotations() mcp.ToolAnnotations {
 
 // Instructions returns the tool's usage instructions.
 func (UpdateEntries) Instructions() string {
-	return "Bulk-applies a status and/or starred flag to the given entry ids. Setting state to " +
-		"explicit values is idempotent. Prefer this over per-entry calls for batch operations."
+	return withGuidance("Bulk-applies a status and/or starred flag to the given entry ids. Setting state to "+
+		"explicit values is idempotent. Prefer this over per-entry calls for batch operations.", GuidanceTools)
 }
 
 // ToggleEntryBookmark toggles the starred/bookmark state of one entry. NOT
@@ -309,9 +309,9 @@ func (ToggleEntryBookmark) Annotations() mcp.ToolAnnotations {
 
 // Instructions returns the tool's usage instructions.
 func (ToggleEntryBookmark) Instructions() string {
-	return "Flips the starred state of one entry. Not idempotent — each call toggles state, so " +
-		"calling twice returns it to the original value. Use update_entries with an explicit " +
-		"starred value when you want to set (not toggle) state."
+	return withGuidance("Flips the starred state of one entry. Not idempotent — each call toggles state, so "+
+		"calling twice returns it to the original value. Use update_entries with an explicit "+
+		"starred value when you want to set (not toggle) state.", GuidanceTools)
 }
 
 // UpdateEntry updates an entry's title/content.
@@ -343,7 +343,8 @@ func (UpdateEntry) Annotations() mcp.ToolAnnotations {
 
 // Instructions returns the tool's usage instructions.
 func (UpdateEntry) Instructions() string {
-	return "Updates an entry's title/content/url. Setting fields to values is idempotent. Does not change read/starred state."
+	return withGuidance("Updates an entry's title/content/url. Setting fields to values is "+
+		"idempotent. Does not change read/starred state.", GuidanceTools)
 }
 
 // ImportOPML imports subscriptions from an OPML document.
@@ -370,7 +371,7 @@ func (ImportOPML) Annotations() mcp.ToolAnnotations {
 
 // Instructions returns the tool's usage instructions.
 func (ImportOPML) Instructions() string {
-	return "Imports feed subscriptions from OPML. Idempotent: Miniflux returns 200 for feeds that " +
-		"already exist, so re-importing the same OPML does not create duplicates. The document is " +
-		"sent to Miniflux and not stored locally."
+	return withGuidance("Imports feed subscriptions from OPML. Idempotent: Miniflux returns 200 for feeds that "+
+		"already exist, so re-importing the same OPML does not create duplicates. The document is "+
+		"sent to Miniflux and not stored locally.", GuidanceTools, GuidanceSecurity)
 }

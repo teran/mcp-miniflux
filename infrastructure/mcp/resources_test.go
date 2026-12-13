@@ -32,6 +32,8 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/jsonrpc"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"github.com/teran/mcp-miniflux/domain/tools"
 )
 
 // The exact guidance URIs the server must expose. Kept in one place so a typo
@@ -46,6 +48,28 @@ const (
 // guidanceURIs is the authoritative set of guidance URIs (M08 index / M09).
 func guidanceURIs() []string {
 	return []string{uriOverview, uriTools, uriSecurity, uriOperations}
+}
+
+// TestSharedGuidanceURIConstantsMatchRegistered locks the shared domain/guidance
+// URI constants (which the tool descriptions reference, N48) to exactly the
+// strings registered and served over the wire, so tool descriptions and the
+// guidance resources cannot drift.
+func TestSharedGuidanceURIConstantsMatchRegistered(t *testing.T) {
+	registered := guidanceURIs()
+	shared := []string{
+		tools.GuidanceOverview,
+		tools.GuidanceTools,
+		tools.GuidanceSecurity,
+		tools.GuidanceOperations,
+	}
+	if len(shared) != len(registered) {
+		t.Fatalf("shared guidance URIs = %d, registered = %d", len(shared), len(registered))
+	}
+	for i, uri := range registered {
+		if shared[i] != uri {
+			t.Errorf("shared guidance URI %q != registered %q", shared[i], uri)
+		}
+	}
 }
 
 // hasForbiddenControl reports whether s contains an ANSI escape (ESC) or any

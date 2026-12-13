@@ -4,6 +4,8 @@ import (
 	"context"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"github.com/teran/mcp-miniflux/domain/tools"
 )
 
 // Guidance resources (M08/M09).
@@ -16,17 +18,10 @@ import (
 // environment) so it is deterministic, free of secrets and free of
 // ANSI/control sequences.
 //
-// The URIs, their display metadata and their markdown bodies are declared in
-// the single authoritative map below so the index and the read path cannot
-// silently diverge.
-const guidanceScheme = "mcp-miniflux://guidance/"
-
-const (
-	uriGuidanceOverview   = guidanceScheme + "overview"
-	uriGuidanceTools      = guidanceScheme + "tools"
-	uriGuidanceSecurity   = guidanceScheme + "security"
-	uriGuidanceOperations = guidanceScheme + "operations"
-)
+// The URIs come from domain/guidance (single source of truth, N48); their
+// display metadata and markdown bodies are declared in the single
+// authoritative map below so the index and the read path cannot silently
+// diverge.
 
 // The markdown bodies are static, self-contained and free of secrets and
 // ANSI/control sequences (M09). They are authored here rather than loaded from
@@ -96,28 +91,28 @@ Prometheus metrics, pprof and health probes.
 // resources/read.
 var guidanceResources = []guidanceResource{
 	{
-		uri:         uriGuidanceOverview,
+		uri:         tools.GuidanceOverview,
 		name:        "mcp-miniflux overview",
 		title:       "mcp-miniflux Overview",
 		description: "Overview of the mcp-miniflux MCP server and how it maps the Miniflux RSS reader API to MCP tools.",
 		markdown:    overviewMarkdown,
 	},
 	{
-		uri:         uriGuidanceTools,
+		uri:         tools.GuidanceTools,
 		name:        "mcp-miniflux tools",
 		title:       "mcp-miniflux Tools",
 		description: "The tool grouping model: read, write/update and delete tools, and how destructive tools require confirmation.",
 		markdown:    toolsMarkdown,
 	},
 	{
-		uri:         uriGuidanceSecurity,
+		uri:         tools.GuidanceSecurity,
 		name:        "mcp-miniflux security",
 		title:       "mcp-miniflux Security",
 		description: "The security model: authentication pass-through, secret handling and how credentials are never exposed.",
 		markdown:    securityMarkdown,
 	},
 	{
-		uri:         uriGuidanceOperations,
+		uri:         tools.GuidanceOperations,
 		name:        "mcp-miniflux operations",
 		title:       "mcp-miniflux Operations",
 		description: "Operational notes: observability endpoints, logging and how requests are correlated.",
@@ -182,8 +177,8 @@ func ResourcesInstructions() string {
 		"Authentication is passed through via the inbound X-Auth-Token header.\n\n" +
 		"## Resources\n\n" +
 		"Self-describing guidance is available as read-only markdown resources:\n\n" +
-		"- " + uriGuidanceOverview + " — overview of the server and how the Miniflux API maps to tools\n" +
-		"- " + uriGuidanceTools + " — the tool grouping model (read → write/update → delete)\n" +
-		"- " + uriGuidanceSecurity + " — the security model: auth pass-through and secret handling\n" +
-		"- " + uriGuidanceOperations + " — operational notes: observability and request correlation"
+		"- " + tools.GuidanceOverview + " — overview of the server and how the Miniflux API maps to tools\n" +
+		"- " + tools.GuidanceTools + " — the tool grouping model (read → write/update → delete)\n" +
+		"- " + tools.GuidanceSecurity + " — the security model: auth pass-through and secret handling\n" +
+		"- " + tools.GuidanceOperations + " — operational notes: observability and request correlation"
 }
