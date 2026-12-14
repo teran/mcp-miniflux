@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	dmf "github.com/teran/mcp-miniflux/domain/miniflux"
+	tools "github.com/teran/mcp-miniflux/domain/tools"
 )
 
 func TestCreateFeedHandlerExistingReturnsExisting(t *testing.T) {
@@ -339,5 +340,27 @@ func TestImportOPMLHandlerMissing(t *testing.T) {
 	h := ImportOPMLHandler{Client: &fakeClient{}}
 	if _, err := h.Call(context.Background(), map[string]any{}); err == nil {
 		t.Error("expected InvalidParams for missing opml")
+	}
+}
+
+func TestImportOPMLHandlerOversized(t *testing.T) {
+	h := ImportOPMLHandler{Client: &fakeClient{}}
+	big := strings.Repeat("x", tools.OPMLMaxLen+1)
+	if _, err := h.Call(context.Background(), map[string]any{"opml": big}); err == nil {
+		t.Error("expected InvalidParams for oversized opml (V1 size cap)")
+	}
+}
+
+func TestImportOPMLHandlerValidPasses(t *testing.T) {
+	var got string
+	c := &fakeClient{importOPML: func(_ context.Context, doc string) error { got = doc; return nil }}
+	h := ImportOPMLHandler{Client: c}
+	// Just under the cap boundary: a legitimate OPML document must still be
+	// forwarded to Miniflux.
+	doc := strings.Repeat("x", tools.OPMLMaxLen-1)
+	res, err := h.Call(context.Background(), map[string]any{"opml": doc})
+	okRes(t, res, err)
+	if got != doc {
+		t.Errorf("import opml doc forwarded = %q, want %d bytes", got, len(doc))
 	}
 }

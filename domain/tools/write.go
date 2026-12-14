@@ -355,7 +355,7 @@ func (ImportOPML) Name() string { return "import_opml" }
 
 // InputSchema returns the tool's input JSON schema.
 func (ImportOPML) InputSchema() *map[string]any {
-	return objectSchema(map[string]any{"opml": stringProp()}, []string{"opml"})
+	return objectSchema(map[string]any{"opml": stringPropMax(OPMLMaxLen)}, []string{"opml"})
 }
 
 // OutputSchema returns the tool's output JSON schema.

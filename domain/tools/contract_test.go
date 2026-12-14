@@ -406,3 +406,33 @@ func toStringSet(v any) map[string]bool {
 	}
 	return out
 }
+
+// TestImportOPMLInputHasMaxLength asserts the import_opml `opml` argument is
+// size-capped in the input schema (SPEC §7-S14(c) V1) via JSON Schema
+// maxLength, matching the handler-level cap (OPMLMaxLen).
+func TestImportOPMLInputHasMaxLength(t *testing.T) {
+	m := *(new(ImportOPML).InputSchema())
+	props, ok := m["properties"].(map[string]any)
+	if !ok {
+		t.Fatalf("import_opml: inputSchema properties not an object: %v", m["properties"])
+	}
+	opml, ok := props["opml"].(map[string]any)
+	if !ok {
+		t.Fatalf("import_opml: inputSchema.properties.opml missing: %v", props["opml"])
+	}
+	if got := opml["maxLength"]; got != OPMLMaxLen {
+		t.Errorf("import_opml: properties.opml.maxLength = %v, want %d", got, OPMLMaxLen)
+	}
+}
+
+// TestStringPropMax asserts the stringPropMax helper emits a string property
+// with the given JSON Schema maxLength.
+func TestStringPropMax(t *testing.T) {
+	s := stringPropMax(10)
+	if s["type"] != "string" {
+		t.Errorf("stringPropMax type = %v, want string", s["type"])
+	}
+	if s["maxLength"] != 10 {
+		t.Errorf("stringPropMax maxLength = %v, want 10", s["maxLength"])
+	}
+}
