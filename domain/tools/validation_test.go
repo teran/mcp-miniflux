@@ -2,6 +2,7 @@ package tools
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"github.com/google/jsonschema-go/jsonschema"
@@ -157,5 +158,20 @@ func TestNoInputToolsRejectAnyArgument(t *testing.T) {
 		if err := validateArgs(t, h, map[string]any{}); err != nil {
 			t.Errorf("%s: empty args must be valid, got: %v", h.Name(), err)
 		}
+	}
+}
+
+// TestValidationRejectsOversizedOPML proves the import_opml `opml` size cap
+// (SPEC §7-S14(c) V1) is enforced by the schema maxLength, not just the
+// handler.
+func TestValidationRejectsOversizedOPML(t *testing.T) {
+	big := strings.Repeat("a", OPMLMaxLen+1)
+	if err := validateArgs(t, &ImportOPML{}, map[string]any{"opml": big}); err == nil {
+		t.Error("expected InvalidParams for opml exceeding maxLength")
+	}
+	// Boundary (exactly OPMLMaxLen) must pass.
+	ok := strings.Repeat("a", OPMLMaxLen)
+	if err := validateArgs(t, &ImportOPML{}, map[string]any{"opml": ok}); err != nil {
+		t.Errorf("expected valid for opml of length OPMLMaxLen, got: %v", err)
 	}
 }

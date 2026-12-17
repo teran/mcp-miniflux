@@ -6,6 +6,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	dmf "github.com/teran/mcp-miniflux/domain/miniflux"
+	tools "github.com/teran/mcp-miniflux/domain/tools"
 )
 
 // CreateFeedHandler implements the create_feed use case (SPEC §4.2). It is
@@ -345,6 +346,12 @@ func (h ImportOPMLHandler) Call(ctx context.Context, args map[string]any) (*mcp.
 	}
 	if doc == "" {
 		return nil, invalidParams("opml is required")
+	}
+	// Defense-in-depth size cap (SPEC §7-S14(c) V1): reject an oversized opml
+	// before forwarding, even if the SDK schema validation (maxLength) is
+	// bypassed. Mirrors the update_entries entry_ids cap (S08).
+	if len(doc) > tools.OPMLMaxLen {
+		return nil, invalidParams("opml must not exceed %d bytes", tools.OPMLMaxLen)
 	}
 	if err := h.Client.ImportOPML(ctx, doc); err != nil {
 		return upstreamErr(err), nil

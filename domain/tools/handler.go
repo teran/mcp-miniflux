@@ -27,6 +27,13 @@ type Handler interface {
 const (
 	entryLimitDefault = 100
 	entryLimitMax     = 1000
+
+	// OPMLMaxLen caps the import_opml `opml` argument at 1 MiB (SPEC
+	// §7-S14(c) V1): large enough for any realistic OPML subscription export,
+	// small enough to bound the payload forwarded to Miniflux against
+	// XML-bomb/resource exhaustion. Single source of truth shared by the input
+	// schema (maxLength) and the application-layer handler.
+	OPMLMaxLen = 1048576
 )
 
 // ptrBool returns a pointer to a copy of b. The intermediate copy keeps the
@@ -59,6 +66,13 @@ func integerProp() map[string]any { return map[string]any{"type": "integer"} }
 
 // stringProp returns a JSON schema for a string property.
 func stringProp() map[string]any { return map[string]any{"type": "string"} }
+
+// stringPropMax returns a JSON schema for a string property capped at maxLen
+// characters via JSON Schema maxLength (used for the import_opml `opml`
+// argument, SPEC §7-S14(c) V1).
+func stringPropMax(maxLen int) map[string]any {
+	return map[string]any{"type": "string", "maxLength": maxLen}
+}
 
 // datetimeProp returns a JSON schema for an RFC3339 date-time string property,
 // matching how time.Time marshals (M07/S09).
