@@ -66,6 +66,7 @@ func genericToolCallHandler(name string, h app.Handler, logger app.ToolLogger) m
 		if err != nil || res == nil || res.IsError {
 			return res, nil, err
 		}
+
 		return res, res.StructuredContent, nil
 	}
 }
