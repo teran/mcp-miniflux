@@ -89,9 +89,14 @@ jobs:
 
   # Hard gate — mutation testing (gremlins), NOT part of the make interface.
   # Fails the build below 80% efficacy / 80% mutation coverage (C02/C08GO/N03GO).
+  # v0.9.x genuinely runs all mutants (v0.6.0 returned zero and passed vacuously).
+  # Constrain parallelism/memory so the heavy mutant `go test` workload cannot
+  # OOM-kill the GitHub-hosted runner mid-run (SIGTERM/143, "runner has received
+  # a shutdown signal") — cap workers, per-test CPUs and per-mutant memory.
   mutation:
     name: Mutation gate (gremlins)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -101,7 +106,7 @@ jobs:
       - name: Install gremlins
         run: go install github.com/go-gremlins/gremlins/cmd/gremlins@${{ env.GREMLINS_VERSION }}
       - name: Run gremlins unleash
-        run: gremlins unleash ./... --threshold-efficacy=80 --threshold-mcover=80
+        run: gremlins unleash ./... --threshold-efficacy=80 --threshold-mcover=80 --workers=2 --test-cpu=1 --test-memory-limit=1G
 
   # Hard gate — secret scan (gitleaks) over git history (C03/N28).
   # Full history required; findings fixed, never suppressed.
