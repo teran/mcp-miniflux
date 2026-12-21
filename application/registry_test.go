@@ -318,3 +318,84 @@ func TestRegisterToolsDoesNotPanic(t *testing.T) {
 	// Any nil input schema would panic inside AddTool.
 	RegisterTools(server, Deps{Tools: tools})
 }
+
+// handlerFunc adapts a closure to the app.Handler interface (Call only).
+type handlerFunc func(ctx context.Context, args map[string]any) (*mcp.CallToolResult, error)
+
+func (f handlerFunc) Call(ctx context.Context, args map[string]any) (*mcp.CallToolResult, error) {
+	return f(ctx, args)
+}
+
+// CONFORM-AUDIT [S08] — genericToolCallHandler adapts the cross-cutting
+// toolCallHandler to the SDK's generic AddTool[In,Out] shape. It must (a) hand
+// the handler's StructuredContent back as the typed output on success so the
+// SDK validates it against outputSchema, and (b) return a nil output for every
+// non-success path (handler error, IsError result, or a nil result) so the SDK
+// skips output validation. These branches are exercised directly so none is an
+// uncovered/mutable mutant under the gremlins gate (C02).
+func TestGenericToolCallHandlerBranches(t *testing.T) {
+	call := func(h app.Handler) mcp.ToolHandlerFor[map[string]any, any] {
+		return genericToolCallHandler("get_me", h, nil)
+	}
+
+	t.Run("success returns StructuredContent as output", func(t *testing.T) {
+		h := handlerFunc(func(ctx context.Context, _ map[string]any) (*mcp.CallToolResult, error) {
+			return &mcp.CallToolResult{StructuredContent: json.RawMessage(`{"ok":true}`)}, nil
+		})
+		res, out, err := call(h)(context.Background(), newReq(t, `{}`, ""), map[string]any{})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if res == nil {
+			t.Fatal("expected a result")
+		}
+		if string(out.(json.RawMessage)) != `{"ok":true}` {
+			t.Errorf("output = %v, want the handler's StructuredContent", out)
+		}
+	})
+
+	t.Run("IsError result returns nil output", func(t *testing.T) {
+		h := handlerFunc(func(ctx context.Context, _ map[string]any) (*mcp.CallToolResult, error) {
+			return &mcp.CallToolResult{IsError: true, Content: []mcp.Content{&mcp.TextContent{Text: "boom"}}}, nil
+		})
+		res, out, err := call(h)(context.Background(), newReq(t, `{}`, ""), map[string]any{})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if res == nil || !res.IsError {
+			t.Fatal("expected IsError result")
+		}
+		if out != nil {
+			t.Errorf("output = %v, want nil for IsError result", out)
+		}
+	})
+
+	t.Run("handler error returns nil output", func(t *testing.T) {
+		h := handlerFunc(func(ctx context.Context, _ map[string]any) (*mcp.CallToolResult, error) {
+			return nil, errors.New("boom")
+		})
+		_, out, err := call(h)(context.Background(), newReq(t, `{}`, ""), map[string]any{})
+		if err == nil {
+			t.Fatal("expected handler error to propagate")
+		}
+		if out != nil {
+			t.Errorf("output = %v, want nil on handler error", out)
+		}
+	})
+
+	t.Run("nil result returns nil output", func(t *testing.T) {
+		h := handlerFunc(func(ctx context.Context, _ map[string]any) (*mcp.CallToolResult, error) {
+			return nil, nil
+		})
+		res, out, err := call(h)(context.Background(), newReq(t, `{}`, ""), map[string]any{})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if res != nil {
+			t.Errorf("result = %v, want nil", res)
+		}
+		if out != nil {
+			t.Errorf("output = %v, want nil for nil result", out)
+		}
+	})
+}

@@ -34,10 +34,40 @@ func RegisterTools(server *mcp.Server, deps Deps) {
 	}
 }
 
-// registerTool builds an *mcp.Tool from the definition and registers it with a
-// ToolHandler that delegates to the use-case handler.
+// registerTool builds an *mcp.Tool from the definition and registers it via the
+// SDK's generic AddTool[In, Out] path (S08). The generic path makes the go-sdk
+// validate the incoming arguments against the tool's inputSchema
+// (additionalProperties:false + enum constraints) and validate the emitted
+// output against outputSchema BEFORE the use-case handler runs, closing the S08
+// conformance gap. The generic handler delegates to the low-level
+// toolCallHandler, which keeps the manual argument validation (asInt/stringArg/
+// boolArg/timeArg/requireConfirm and the size caps) as defense-in-depth.
 func registerTool(server *mcp.Server, rt app.Tool, logger app.ToolLogger) {
-	server.AddTool(buildTool(rt.Def), toolCallHandler(rt.Def.Name(), rt.Handler, logger))
+	mcp.AddTool[map[string]any, any](
+		server,
+		buildTool(rt.Def),
+		genericToolCallHandler(rt.Def.Name(), rt.Handler, logger),
+	)
+}
+
+// genericToolCallHandler adapts the low-level cross-cutting toolCallHandler to
+// the SDK's generic ToolHandlerFor[In, Out] shape used by AddTool (S08). The
+// SDK runs input validation against inputSchema before invoking this handler,
+// so unknown extra keys and out-of-enum values are rejected with an IsError
+// CallToolResult and never reach the use-case handler (no upstream call). On
+// success it hands the already-redacted StructuredContent back as the typed
+// output so the SDK validates it against outputSchema (and repopulates
+// StructuredContent), while the handler-built, ANSI-sanitized Content (S09) and
+// the redaction (S02) are preserved. Error results (protocol or tool errors)
+// return a nil output so the SDK skips output validation.
+func genericToolCallHandler(name string, h app.Handler, logger app.ToolLogger) mcp.ToolHandlerFor[map[string]any, any] {
+	return func(ctx context.Context, req *mcp.CallToolRequest, _ map[string]any) (*mcp.CallToolResult, any, error) {
+		res, err := toolCallHandler(name, h, logger)(ctx, req)
+		if err != nil || res == nil || res.IsError {
+			return res, nil, err
+		}
+		return res, res.StructuredContent, nil
+	}
 }
 
 // buildTool maps a tool definition onto the go-sdk *mcp.Tool (name, schemas,

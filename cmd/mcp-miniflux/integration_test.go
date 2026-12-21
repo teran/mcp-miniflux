@@ -130,6 +130,10 @@ func (m *mockUpstream) handler() http.Handler {
 			w.WriteHeader(http.StatusNoContent)
 		case r.Method == http.MethodPost && r.URL.Path == "/v1/discover":
 			writeJSON(w, m.discoverResp)
+		case r.Method == http.MethodGet && r.URL.Path == "/v1/entries":
+			// Empty FeedEntries: total 0 with no entries. Enough for valid
+			// list_entries/get_feed_entries happy paths in the schema tests.
+			writeJSON(w, map[string]any{"total": 0, "entries": []any{}})
 		default:
 			w.WriteHeader(http.StatusNotFound)
 			writeJSON(w, map[string]string{"errorMessage": "not found"})
@@ -467,18 +471,12 @@ func TestIntegrationDeleteFeedRequiresConfirm(t *testing.T) {
 	t.Run("without confirm", func(t *testing.T) {
 		h := newHarness(t)
 		r, status := callTool(t, h.srv.URL, "delete_feed", map[string]any{"feed_id": 123}, "client-token", "")
-		if status != http.StatusBadRequest {
-			t.Fatalf("delete_feed without confirm status = %d, want 400", status)
-		}
-		if r.Error == nil {
-			t.Fatal("expected protocol error when confirm is missing")
-		}
-		if r.Error.Code != -32602 {
-			t.Errorf("error code = %d, want -32602 (InvalidParams)", r.Error.Code)
-		}
-		if reqs := h.upstream.snapshot(); len(reqs) != 0 {
-			t.Errorf("expected NO upstream request without confirm, got %d: %+v", len(reqs), reqs)
-		}
+		// CONFORM-AUDIT: the go-sdk now rejects the missing required `confirm`
+		// against the delete_feed inputSchema before the handler runs. The
+		// rejection surfaces either as an IsError result (HTTP 200, generic SDK
+		// path) or a -32602 protocol error (HTTP 400, manual path) — both are
+		// acceptable. The hard requirement is that NO upstream DELETE is issued.
+		assertRejected(t, h, r, status)
 	})
 
 	t.Run("with confirm", func(t *testing.T) {
