@@ -159,7 +159,14 @@ ever appears in tool output or logs (S02, §7).
 
 **Input-validation contract (S08):** all `tools/call` arguments are validated
 against the tool's `inputSchema` (`additionalProperties:false`) **before** any
-upstream request; invalid arguments are rejected with MCP `InvalidParams`.
+upstream request. Validation is enforced at **two** layers (§6.5): (1) the
+official go-sdk runs jsonschema validation of `arguments` against `inputSchema`
+before the handler runs — a schema rejection (unknown extra key, out-of-enum
+`status`/`order`/`direction`, out-of-range, missing required) surfaces as a
+`CallToolResult` with `IsError: true` (HTTP 200); (2) manual handler validation
+(`application/handlers/base.go`) rejects with MCP `InvalidParams` (-32602) for
+the checks the schema does not express (size caps, `requireConfirm`). Both forms
+are valid rejections and never trigger an upstream request.
 
 **Output contract (S09):** tool output conforms to the tool's `outputSchema`;
 all string text is passed through a sanitizer that strips ANSI/control escape
@@ -625,14 +632,20 @@ Errors are classified into a taxonomy and mapped to MCP / JSON-RPC codes:
   validation happens in **both** layers, and neither makes an upstream request
   on invalid input. (1) **SDK schema validation** — the official go-sdk
   (`infrastructure/mcp`, wrapping `mcp-go-sdk`) runs jsonschema validation of
-  `arguments` against `inputSchema` (`additionalProperties:false`) **before** it
-  invokes the handler; a schema rejection (e.g. an unexpected property or an
-  out-of-schema type) surfaces as a `CallToolResult` with `IsError: true`, not as
-  a JSON-RPC error object. (2) **Manual handler validation** —
-  `application/handlers/base.go` re-checks required fields and types
-  (`invalidParams`, `asInt`/`stringArg`/`boolArg`/`timeArg`, `requireConfirm`)
-  and returns a proper JSON-RPC `InvalidParams` (-32602) error. Both occur before
-  execution and therefore before any upstream call.
+  `arguments` against `inputSchema` (`additionalProperties:false`), enforced via
+  the **generic `mcp.AddTool[In,Out]` registration** in `application/registry.go`
+  (the `genericToolCallHandler` adapter, S08). A schema rejection (e.g. an
+  unexpected property, an out-of-enum `status`/`order`/`direction`, an
+  out-of-range value, or a missing required field) surfaces as a `CallToolResult`
+  with `IsError: true` (HTTP 200), not as a JSON-RPC error object. (2) **Manual
+  handler validation** — `application/handlers/base.go` re-checks required
+  fields and types (`invalidParams`, `asInt`/`stringArg`/`boolArg`/`timeArg`,
+  `requireConfirm`) and the size caps (`limit` ≤ 1000, `entry_ids` ≤ 1000, `opml`
+  ≤ 1 MiB), returning a proper JSON-RPC `InvalidParams` (-32602) error. Both
+  occur before execution and therefore before any upstream call; the SDK gate
+  runs first, and the manual helpers remain as defense-in-depth. Output is
+  likewise validated against each tool's `outputSchema` by the SDK; a
+  non-conforming output (a programming error) surfaces as a server error.
 
 - **No silent retry (X03/N26):** every upstream failure — including rate-limit
   `429` — is **returned to the model** and **logged** (no secrets, L05/L08);
